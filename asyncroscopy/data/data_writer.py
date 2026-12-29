@@ -12,6 +12,8 @@ import numpy as np
 import tifffile
 
 DEFAULT_ACQUISITION_DIR = "outputs/tiled_acquisitions"
+IMAGE_KEY = "DATA/Tiled key of an image"
+SPECTRUM_KEY = "DATA/Tiled key of a spectrum"
 
 
 def acquisition_filename(
@@ -141,7 +143,10 @@ def save_acquisition_hdf5(path: str | Path, datasets: list[dict], file_attrs: di
                     if elem.text and elem.text.strip():
                         key = elem.tag
                         if key in dset.attrs:
-                            key = f"{key}_{len(dset.attrs)}"
+                            index = len(dset.attrs)
+                            while f"{key}_{index}" in dset.attrs:
+                                index += 1
+                            key = f"{key}_{index}"
                         dset.attrs[key] = elem.text.strip()
             elif isinstance(metadata, dict):
                 for key, value in metadata.items():
